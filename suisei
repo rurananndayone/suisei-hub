@@ -1,0 +1,94 @@
+
+local wind
+local service=setmetatable({},{
+	__index=function(self,k)
+		local s=game:GetService(k)
+		rawset(self,k,s)
+		return s
+	end,
+})
+local ols,olr=pcall(function()
+	wind=loadstring(game:HttpGet('https://github.com/Footagesus/WindUI/releases/latest/download/main.lua'))()
+end)
+if(not ols or not wind)then
+	local s,r=pcall(function()
+		service.StarterGui:SetCore("MakeNotification", {
+			Title="Suisei Hub",
+			Text="Failed to Load WindUI"
+		})
+	end)
+	if(not s)then
+		warn(r)
+	end
+	return warn("[Suisei Hub] Critical Error\nError Message: "..olr)
+end
+local loop=Instance.new("BindableEvent")
+service.RunService.Heartbeat:Connect(function(dt)
+	loop:Fire(dt)
+end)
+
+do
+	--// USELESS UTILS
+	function hn(func,...)
+		if(service.RunService:IsStudio())then print'hn call'end
+		if(coroutine.status(task.spawn(hn,func,...))=="dead")then return end
+		return pcall(func,...)
+	end
+	function sn(depth,func,...)
+		if(depth>=80)then return pcall(func,...)end
+		task.defer(sn,depth+1,func,...)
+	end
+
+	--// FUNCTIONS/VARIABLES/UTILS
+	local get=game.FindFirstChild
+	local cget=game.FindFirstChildOfClass
+	local waitc=game.WaitForChild
+	local function getLocalPlayer()
+		return service.Players.LocalPlayer
+	end
+	local function getMouse()
+		return getLocalPlayer():GetMouse()
+	end
+	local function getLookTarget()
+		return getMouse().Target
+	end
+	local function getLocalChar()
+		return getLocalPlayer().Character
+	end
+	local function getLocalRoot()
+		if(not getLocalChar())then return end
+		return get(getLocalChar(),"HumanoidRootPart")or get(getLocalChar(),"Torso")
+	end
+	local function getLocalHum()
+		if(not getLocalChar())then return end
+		return cget(getLocalChar(),"Humanoid")
+	end
+	local function Velocity(part,value)
+		local b=Instance.new("BodyVelocity")
+		b.MaxForce=Vector3.one*math.huge
+		b.Velocity=value
+		b.Parent=part
+		task.spawn(task.delay,1,game.Destroy,b)
+	end
+	local function SetNetworkOwner(part)
+		service.ReplicatedStorage.GrabEvents.SetNetworkOwner:FireServer(part,getLocalRoot().CFrame)
+	end
+	local function GetNearParts(origin,radius)
+		return workspace:GetPartBoundsInRadius(origin,radius)
+	end
+	local function IsInRadius(part,origin,radius)
+		if((part.Position-origin).Magnitude<=radius)then
+			return true
+		end
+		return false
+	end
+	local function MoveTo(part,x)
+		for _,v in ipairs(part.Parent:GetDescendants())do
+			if(v:IsA("BasePart"))then
+				v.CanCollide=false
+			end
+		end
+		local pos=typeof(x)=="CFrame"and x.Position or x
+		local b=Instance.new("BodyPosition")
+		b.MaxForce=Vector3.one*math.huge
+		b.Position=pos... （残り40 KB）
